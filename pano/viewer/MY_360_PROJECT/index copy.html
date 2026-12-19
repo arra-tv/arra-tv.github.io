@@ -40,24 +40,7 @@
             return "tour.xml";
         }
 
-        if (value.startsWith("data:") && value.includes(";base64,")) {
-            const base64 = value.substring(value.indexOf(",") + 1)
-                                 .replace(/ /g, "+");
-
-            const binary = atob(base64);
-            const bytes = Uint8Array.from(
-                binary,
-                char => char.charCodeAt(0)
-            );
-
-            const xmlText = new TextDecoder("utf-8").decode(bytes);
-
-            return URL.createObjectURL(
-                new Blob([xmlText], { type: "application/xml" })
-            );
-        }
-
-        return value;
+        return value.replace(/ /g, "+");
     }
 
     const script = document.createElement("script");
@@ -65,11 +48,9 @@
 
     script.onload = function () {
 
-        const xmlFile = getXML();
-
         embedpano({
             swf: new URL("krpano.swf", currentFolder).href,
-            xml: xmlFile,
+            xml: getXML(),
             target: "viewer",
             html5: "auto",
             mobilescale: 1.0,
