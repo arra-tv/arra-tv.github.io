@@ -29,23 +29,53 @@
 
 <script>
 (function () {
+
     const params = new URLSearchParams(location.search);
     const currentFolder = new URL(".", location.href);
+
+    function getXML() {
+        const value = params.get("xml");
+
+        if (!value) {
+            return "tour.xml";
+        }
+
+        if (value.startsWith("data:") && value.includes(";base64,")) {
+            const base64 = value.substring(value.indexOf(",") + 1)
+                                 .replace(/ /g, "+");
+
+            const binary = atob(base64);
+            const bytes = Uint8Array.from(
+                binary,
+                char => char.charCodeAt(0)
+            );
+
+            const xmlText = new TextDecoder("utf-8").decode(bytes);
+
+            return URL.createObjectURL(
+                new Blob([xmlText], { type: "application/xml" })
+            );
+        }
+
+        return value;
+    }
 
     const script = document.createElement("script");
     script.src = new URL("krpano.js", currentFolder).href;
 
     script.onload = function () {
-        const xml = params.get("xml") || "tour.xml";
+
+        const xmlFile = getXML();
 
         embedpano({
             swf: new URL("krpano.swf", currentFolder).href,
-            xml: xml,
+            xml: xmlFile,
             target: "viewer",
             html5: "auto",
             mobilescale: 1.0,
             passQueryParameters: true
         });
+
     };
 
     script.onerror = function () {
@@ -53,6 +83,7 @@
     };
 
     document.head.appendChild(script);
+
 })();
 </script>
 
